@@ -1150,20 +1150,29 @@
       .game-board {
         grid-template-columns: repeat(2, 1fr);
         gap: 8px;
+        margin-bottom: 16px;
       }
       .player-slot {
-        min-height: 220px;
-        padding: 8px 4px;
+        min-height: 175px;
+        padding: 6px 4px;
+        border-radius: 10px;
       }
       .player-tag {
-        font-size: 1rem;
+        font-size: 0.92rem;
+        margin-bottom: 2px;
       }
       .player-avatar {
-        font-size: 1.5rem;
+        font-size: 1.35rem;
+        margin-bottom: 2px;
+      }
+      .player-total-score {
+        font-size: 0.8rem;
+        padding: 1px 6px;
+        margin-bottom: 6px;
       }
       .chit-wrapper {
-        max-width: 110px;
-        height: 125px;
+        max-width: 92px;
+        height: 104px;
       }
       .role-title-en {
         font-size: 1.05rem;

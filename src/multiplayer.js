@@ -6,7 +6,7 @@ import { renderChitBackContent, showFloatingPts, updateScoreboardUI, launchConfe
 import { sound } from './audio.js?v=1.1.0';
 import { ROLES } from './constants.js?v=1.1.0';
 import { generateRoomCode } from './utils.js?v=1.1.0';
-import { startPoliceTimer, stopPoliceTimer } from './game.js?v=1.1.0';
+import { startPoliceTimer, stopPoliceTimer, showFinalWinnerModal } from './game.js?v=1.1.0';
 
 export { generateRoomCode };
 
@@ -18,6 +18,10 @@ let isApplyingRemoteUpdate = false;
 
 export async function createOnlineRoom(hostName, targetRounds = 5) {
   const roomCode = generateRoomCode();
+  state.targetRounds = targetRounds;
+  DOM.labelTargetRounds.textContent = targetRounds;
+  DOM.scoreSheetTarget.textContent = targetRounds;
+
   state.multiplayer.isOnline = true;
   state.multiplayer.roomCode = roomCode;
   state.multiplayer.playerId = 0; // Host is Player 0
@@ -80,6 +84,10 @@ export async function joinOnlineRoom(roomCode, playerName) {
   }
 
   const room = roomSnapshot.val();
+  state.targetRounds = room.targetRounds || 5;
+  DOM.labelTargetRounds.textContent = state.targetRounds;
+  DOM.scoreSheetTarget.textContent = state.targetRounds;
+
   const players = room.players || {};
   const currentCount = Object.keys(players).length;
 
@@ -396,11 +404,24 @@ export function handleRemoteGameStateUpdate(remoteGame) {
     if (state.multiplayer.isHost) {
       DOM.btnActionMain.style.display = 'inline-flex';
       DOM.btnActionMain.disabled = false;
-      DOM.btnActionMain.textContent = `Next Round (Round ${state.currentRound + 1}) ➔`;
+      if (state.currentRound >= state.targetRounds) {
+        DOM.btnActionMain.textContent = t('viewResults');
+      } else {
+        DOM.btnActionMain.textContent = `${t('nextRoundBtn')} (${t('round')} ${state.currentRound + 1}) ➔`;
+      }
     } else {
       DOM.btnActionMain.style.display = 'none';
-      DOM.announcementSub.textContent = 'Waiting for Host to start next round...';
+      if (state.currentRound >= state.targetRounds) {
+        DOM.announcementSub.textContent = 'Match Complete! Waiting for Host to show results...';
+      } else {
+        DOM.announcementSub.textContent = 'Waiting for Host to start next round...';
+      }
     }
+  }
+
+  if (remoteGame.step === 'FINISHED') {
+    stopPoliceTimer();
+    showFinalWinnerModal();
   }
 
   isApplyingRemoteUpdate = false;
@@ -447,6 +468,15 @@ export async function broadcastPoliceGuess(accusedIdx) {
   updates[`rooms/${state.multiplayer.roomCode}/gameState/policeGuessedPlayerId`] = accusedIdx;
   updates[`rooms/${state.multiplayer.roomCode}/gameState/guessSuccess`] = isCorrect;
 
+  await update(ref(db), updates);
+}
+
+export async function broadcastHostFinishMatch() {
+  if (!state.multiplayer.isOnline || !state.multiplayer.isHost || !state.multiplayer.roomCode) return;
+
+  const updates = {};
+  updates[`rooms/${state.multiplayer.roomCode}/status`] = 'FINISHED';
+  updates[`rooms/${state.multiplayer.roomCode}/gameState/step`] = 'FINISHED';
   await update(ref(db), updates);
 }
 

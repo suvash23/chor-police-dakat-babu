@@ -103,12 +103,12 @@ export function applyTranslations() {
   if (targetRoundsLbl) targetRoundsLbl.textContent = t('targetRoundsLabel');
   if (DOM.labelPlayerNamesHeading) DOM.labelPlayerNamesHeading.textContent = t('playerNamesHeading');
   updateSinglePlayerOptionsVisibility();
-  const r5 = document.querySelector('#select-rounds option[value="5"]');
-  if (r5) r5.textContent = t('round5');
-  const r10 = document.querySelector('#select-rounds option[value="10"]');
-  if (r10) r10.textContent = t('round10');
-  const r15 = document.querySelector('#select-rounds option[value="15"]');
-  if (r15) r15.textContent = t('round15');
+  [5, 10, 25, 50, 100].forEach(n => {
+    const opt = document.querySelector(`#select-rounds option[value="${n}"]`);
+    if (opt) opt.textContent = t(`round${n}`);
+    const onlineOpt = document.querySelector(`#select-online-rounds option[value="${n}"]`);
+    if (onlineOpt) onlineOpt.textContent = t(`round${n}`);
+  });
 
   const settingsToggles = document.querySelectorAll('#modal-settings .toggle-row span:first-child');
   if (settingsToggles[0]) settingsToggles[0].textContent = t('chorPointsLabel');

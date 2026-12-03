@@ -103,11 +103,15 @@ export function handleMainActionButton() {
 
   if (state.multiplayer && state.multiplayer.isOnline) {
     if (state.multiplayer.isHost) {
-      if (state.currentRoundState.step === 'IDLE' || state.currentRoundState.step === 'ROUND_OVER') {
-        if (state.currentRoundState.step === 'ROUND_OVER') {
-          state.currentRound++;
-        }
+      if (state.currentRoundState.step === 'IDLE') {
         import('./multiplayer.js?v=1.1.0').then(m => m.broadcastHostStartRound());
+      } else if (state.currentRoundState.step === 'ROUND_OVER') {
+        if (state.currentRound >= state.targetRounds) {
+          import('./multiplayer.js?v=1.1.0').then(m => m.broadcastHostFinishMatch());
+        } else {
+          state.currentRound++;
+          import('./multiplayer.js?v=1.1.0').then(m => m.broadcastHostStartRound());
+        }
       }
     }
     return;
